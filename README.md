@@ -96,6 +96,7 @@ Every problem folder has the same structure:
 | 079 | [Customers saw warnings about other companies' products on their quotes, and the list got longer all day](problems/079-mutable-default-argument-leaks-warnings-across-requests) |
 | 080 | [Customers' partner integration kept disconnecting itself every hour with "invalid_grant"](problems/080-concurrent-token-refresh-trips-rotation-reuse-detection) |
 | 081 | [Search box shows results for "ip" after the user finished typing "iphone 15"](problems/081-out-of-order-search-responses-show-results-for-old-query) |
+| 082 | ["Top rated" listing shows 1-star products above 4.9-star ones after a new product is added](problems/082-nan-rating-scrambles-sort-by-top-rated) |
 <!-- INDEX:END -->
 
 ## Run the tests
