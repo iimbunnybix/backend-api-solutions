@@ -100,6 +100,7 @@ Every problem folder has the same structure:
 | 083 | [Storefront showed "in stock" for sold-out items although the warehouse sync reported every batch as successful](problems/083-bulk-sync-trusts-207-status-drops-rejected-items) |
 | 084 | [Load balancer pulled healthy API pods out of rotation whenever customers downloaded invoices](problems/084-blocking-call-in-async-handler-stalls-health-checks) |
 | 085 | [Checkout timed out with "could not get a database connection" whenever a few customers downloaded their order history on their phones](problems/085-slow-csv-downloads-hold-pool-connections-checkout-times-out) |
+| 086 | [New users who signed up around a deploy never got their welcome email, and no error was ever logged](problems/086-fire-and-forget-tasks-lose-welcome-emails-on-deploy) |
 <!-- INDEX:END -->
 
 ## Run the tests
