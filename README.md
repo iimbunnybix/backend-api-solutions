@@ -102,6 +102,7 @@ Every problem folder has the same structure:
 | 085 | [Checkout timed out with "could not get a database connection" whenever a few customers downloaded their order history on their phones](problems/085-slow-csv-downloads-hold-pool-connections-checkout-times-out) |
 | 086 | [New users who signed up around a deploy never got their welcome email, and no error was ever logged](problems/086-fire-and-forget-tasks-lose-welcome-emails-on-deploy) |
 | 087 | [Sold-out product pages hammered the database while in-stock pages were served from cache](problems/087-falsy-cached-values-treated-as-misses-out-of-stock-pages-hit-db) |
+| 088 | [Users opened "My account" and found themselves logged in as a stranger](problems/088-response-cache-stores-set-cookie-users-logged-in-as-strangers) |
 <!-- INDEX:END -->
 
 ## Run the tests
