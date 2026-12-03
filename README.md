@@ -104,6 +104,7 @@ Every problem folder has the same structure:
 | 087 | [Sold-out product pages hammered the database while in-stock pages were served from cache](problems/087-falsy-cached-values-treated-as-misses-out-of-stock-pages-hit-db) |
 | 088 | [Users opened "My account" and found themselves logged in as a stranger](problems/088-response-cache-stores-set-cookie-users-logged-in-as-strangers) |
 | 089 | [After a supplier import, product pages showed other products' stock and some items read "out of stock"](problems/089-upsert-returning-ids-zipped-to-wrong-rows-stock-on-wrong-products) |
+| 090 | [Search kept hiding a quarter of the results for almost a minute after a 20-second shard stall had ended](problems/090-partial-shard-results-cached-as-complete-search-misses-items) |
 <!-- INDEX:END -->
 
 ## Run the tests
