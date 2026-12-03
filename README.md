@@ -103,6 +103,7 @@ Every problem folder has the same structure:
 | 086 | [New users who signed up around a deploy never got their welcome email, and no error was ever logged](problems/086-fire-and-forget-tasks-lose-welcome-emails-on-deploy) |
 | 087 | [Sold-out product pages hammered the database while in-stock pages were served from cache](problems/087-falsy-cached-values-treated-as-misses-out-of-stock-pages-hit-db) |
 | 088 | [Users opened "My account" and found themselves logged in as a stranger](problems/088-response-cache-stores-set-cookie-users-logged-in-as-strangers) |
+| 089 | [After a supplier import, product pages showed other products' stock and some items read "out of stock"](problems/089-upsert-returning-ids-zipped-to-wrong-rows-stock-on-wrong-products) |
 <!-- INDEX:END -->
 
 ## Run the tests
