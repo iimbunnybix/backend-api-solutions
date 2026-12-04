@@ -105,6 +105,7 @@ Every problem folder has the same structure:
 | 088 | [Users opened "My account" and found themselves logged in as a stranger](problems/088-response-cache-stores-set-cookie-users-logged-in-as-strangers) |
 | 089 | [After a supplier import, product pages showed other products' stock and some items read "out of stock"](problems/089-upsert-returning-ids-zipped-to-wrong-rows-stock-on-wrong-products) |
 | 090 | [Search kept hiding a quarter of the results for almost a minute after a 20-second shard stall had ended](problems/090-partial-shard-results-cached-as-complete-search-misses-items) |
+| 091 | [Audit-log export showed the same events twice, then looped forever on one page after a bulk import](problems/091-millisecond-cursor-repeats-and-loops-on-same-millisecond-events) |
 <!-- INDEX:END -->
 
 ## Run the tests
