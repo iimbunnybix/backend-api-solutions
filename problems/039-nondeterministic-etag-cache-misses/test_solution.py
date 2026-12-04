@@ -105,6 +105,17 @@ class CanonicalEdgeCases(unittest.TestCase):
         self.assertEqual(canonical_serialize({"ids": {2, "1", None}}),
                          b'{"ids":["1",2,null]}')
 
+    def test_mixed_int_and_str_keys_serialise_like_json(self):
+        body = {"stock": {12: 5, "online": 3}}
+        self.assertEqual(canonical_serialize(body), b'{"stock":{"12":5,"online":3}}')
+
+    def test_keys_that_collide_as_json_text_are_rejected(self):
+        with self.assertRaises(ValueError):
+            canonical_serialize({1: "a", "1": "b"})
+
+    def test_bool_and_none_keys_use_json_spelling(self):
+        self.assertEqual(canonical_serialize({True: 1, None: 2}), b'{"null":2,"true":1}')
+
     def test_non_ascii_text_is_kept_as_utf8(self):
         self.assertEqual(canonical_serialize({"name": "Café"}), '{"name":"Café"}'.encode())
 

@@ -36,11 +36,41 @@ def naive_serialize(body: dict) -> bytes:
     return json.dumps(body, default=_set_to_list).encode("utf-8")
 
 
+def _json_key(key: Any) -> str:
+    """The string json.dumps would emit for a dict key.
+
+    Converting keys up front lets sort_keys compare strings only; a dict
+    mixing int and str keys (``{12: 5, "online": 3}``) would otherwise crash.
+    """
+    if isinstance(key, str):
+        return key
+    # bool is checked before int because True is also an int in Python.
+    if isinstance(key, bool):
+        return "true" if key else "false"
+    if key is None:
+        return "null"
+    if isinstance(key, (int, float)):
+        return json.dumps(key, allow_nan=False)
+    raise TypeError(f"keys must be str, int, float, bool or None, not {type(key).__name__}")
+
+
+def _canonical_dict(value: dict) -> dict:
+    """Stringify keys like JSON does and refuse keys that would collide."""
+    result: dict[str, Any] = {}
+    for key, item in value.items():
+        text_key = _json_key(key)
+        # {1: "a", "1": "b"} would become two "1" keys: ambiguous JSON.
+        if text_key in result:
+            raise ValueError(f"dict keys collide as JSON key {text_key!r}")
+        result[text_key] = _canonical(item)
+    return result
+
+
 def _canonical(value: Any) -> Any:
     """Rebuild ``value`` so its JSON form does not depend on insertion order."""
     if isinstance(value, dict):
-        # Keys are sorted later by sort_keys; only the values need recursion.
-        return {key: _canonical(item) for key, item in value.items()}
+        # Keys are sorted later by sort_keys; here they become plain strings.
+        return _canonical_dict(value)
     if isinstance(value, (list, tuple)):
         # Lists keep their order: in a list, order is part of the content.
         return [_canonical(item) for item in value]
