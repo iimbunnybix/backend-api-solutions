@@ -114,6 +114,10 @@ def make_replayable(body: bytes | io.IOBase | Iterable[bytes],
         return ReplayableBody(replay_chunks=[bytes(body)])
     if _is_seekable_file(body):
         return ReplayableBody(seekable_file=body, start_offset=body.tell())
+    if hasattr(body, "read"):
+        # Iterating a binary file yields lines split on b"\n"; a stream with
+        # no newline would arrive as one huge chunk and bypass the limit.
+        return _buffer_stream(_read_in_chunks(body), limit)
     return _buffer_stream(iter(body), limit)
 
 

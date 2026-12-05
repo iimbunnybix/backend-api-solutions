@@ -1,10 +1,26 @@
 import io
 import unittest
 
-from solution import make_replayable, naive_post_with_retry, post_with_retry
+from solution import (CHUNK_BYTES, make_replayable, naive_post_with_retry,
+                      post_with_retry)
 
 DOCUMENT = b"%PDF-1.7 quarterly report " * 1000
 UPLOAD_URL = "https://docs.example.test/upload"
+
+
+class Pipe(io.RawIOBase):
+    """A readable, non-seekable stream, like a pipe or a socket file."""
+
+    def __init__(self, data: bytes) -> None:
+        self._source = io.BytesIO(data)
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer) -> int:
+        data = self._source.read(len(buffer))
+        buffer[:len(data)] = data
+        return len(data)
 
 
 class FlakyUploadServer:
@@ -118,22 +134,19 @@ class EdgeCases(unittest.TestCase):
         self.assertEqual(server.received_bodies, [b"", b""])
 
     def test_non_seekable_file_like_is_buffered(self):
-        class Pipe(io.RawIOBase):
-            def __init__(self, data: bytes) -> None:
-                self._source = io.BytesIO(data)
-
-            def readable(self) -> bool:
-                return True
-
-            def readinto(self, buffer) -> int:
-                data = self._source.read(len(buffer))
-                buffer[:len(data)] = data
-                return len(data)
-
         server = FlakyUploadServer(resets_before_success=1)
         post_with_retry(server, UPLOAD_URL, Pipe(DOCUMENT))
         self.assertEqual(server.stored_document, DOCUMENT)
 
+    def test_newline_free_pipe_is_read_in_fixed_size_chunks(self):
+        # Iterating a binary file splits on b"\n"; a stream with no newline
+        # would arrive as one huge "line" and bypass the buffer limit.
+        no_newlines = b"x" * (CHUNK_BYTES * 5)
+        body = make_replayable(Pipe(no_newlines), limit=CHUNK_BYTES * 2)
+        chunk_sizes = [len(chunk) for chunk in body.chunks()]
+        self.assertFalse(body.can_replay)
+        self.assertLessEqual(max(chunk_sizes), CHUNK_BYTES)
+        self.assertEqual(sum(chunk_sizes), len(no_newlines))
 
 if __name__ == "__main__":
     unittest.main()
