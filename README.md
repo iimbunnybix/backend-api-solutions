@@ -108,6 +108,7 @@ Every problem folder has the same structure:
 | 091 | [Audit-log export showed the same events twice, then looped forever on one page after a bulk import](problems/091-millisecond-cursor-repeats-and-loops-on-same-millisecond-events) |
 | 092 | [Finance imported half an order export as the full month because the failed download still ended with 200 OK](problems/092-export-stream-fails-midway-clients-save-truncated-file-as-success) |
 | 093 | [Parcels shipped to addresses customers had already corrected, and cancelled orders still got labels](problems/093-shipping-label-printed-with-old-address-from-queued-snapshot) |
+| 094 | [Customers got the same "you earned points" email two or three times during a sale](problems/094-serialization-retries-send-loyalty-email-three-times) |
 <!-- INDEX:END -->
 
 ## Run the tests
