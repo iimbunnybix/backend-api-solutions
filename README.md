@@ -111,6 +111,7 @@ Every problem folder has the same structure:
 | 094 | [Customers got the same "you earned points" email two or three times during a sale](problems/094-serialization-retries-send-loyalty-email-three-times) |
 | 095 | [Support-chat replies sometimes reached customers exactly 30 seconds late, even though the agent had already sent them](problems/095-long-poll-check-then-wait-race-delays-chat-messages-30s) |
 | 096 | [The helpdesk "Unassigned" queue always showed zero tickets while new tickets breached their SLA unnoticed](problems/096-unassigned-ticket-filter-compares-equal-null-returns-nothing) |
+| 097 | [Analytics ingest workers were OOM-killed by 1 MiB gzip uploads even though the 1 MiB body limit was in place](problems/097-gzip-request-body-bomb-bypasses-size-limit) |
 <!-- INDEX:END -->
 
 ## Run the tests
