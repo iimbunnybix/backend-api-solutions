@@ -113,6 +113,7 @@ Every problem folder has the same structure:
 | 096 | [The helpdesk "Unassigned" queue always showed zero tickets while new tickets breached their SLA unnoticed](problems/096-unassigned-ticket-filter-compares-equal-null-returns-nothing) |
 | 097 | [Analytics ingest workers were OOM-killed by 1 MiB gzip uploads even though the 1 MiB body limit was in place](problems/097-gzip-request-body-bomb-bypasses-size-limit) |
 | 098 | [Reports API answered 503 to every request for hours after users closed slow report tabs, until pods were restarted](problems/098-cancelled-requests-leak-limiter-permits-api-returns-503) |
+| 099 | [A price change that failed and rolled back still showed at checkout, and headphones sold for $1.99](problems/099-rolled-back-price-change-still-served-from-cache) |
 <!-- INDEX:END -->
 
 ## Run the tests
