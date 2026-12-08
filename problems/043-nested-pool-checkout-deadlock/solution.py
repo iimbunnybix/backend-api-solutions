@@ -112,6 +112,11 @@ class BurstResult:
     stuck: int
     ticks: int
     stuck_holding: dict[str, int] = field(default_factory=dict)
+    # True only when a whole tick made no progress: a real deadlock.
+    deadlocked: bool = False
+    # True when max_ticks ran out while requests were still moving; the
+    # unfinished requests are slow, not deadlocked.
+    timed_out: bool = False
 
 
 def try_step(pool: ConnectionPool, request: SimulatedRequest) -> bool:
@@ -135,11 +140,13 @@ def run_burst(steps: list[str], concurrent_requests: int, pool: ConnectionPool,
     Each tick, every unfinished request tries its next step in turn. If a
     whole tick passes with no request able to move, nothing will ever free
     a connection again: that is the deadlock, and the simulation stops.
+    Running out of ``max_ticks`` is reported separately as ``timed_out``.
     """
     requests = []
     for index in range(concurrent_requests):
         requests.append(SimulatedRequest(f"req-{index}", list(steps)))
     ticks = 0
+    deadlocked = False
     while ticks < max_ticks:
         unfinished = [request for request in requests if not request.is_done()]
         if not unfinished:
@@ -150,9 +157,13 @@ def run_burst(steps: list[str], concurrent_requests: int, pool: ConnectionPool,
             if try_step(pool, request):
                 progressed = True
         if not progressed:
+            deadlocked = True
             break
     completed = sum(1 for request in requests if request.is_done())
+    stuck = concurrent_requests - completed
     return BurstResult(completed=completed,
-                       stuck=concurrent_requests - completed,
+                       stuck=stuck,
                        ticks=ticks,
-                       stuck_holding=dict(pool.held_by))
+                       stuck_holding=dict(pool.held_by),
+                       deadlocked=deadlocked,
+                       timed_out=stuck > 0 and not deadlocked)

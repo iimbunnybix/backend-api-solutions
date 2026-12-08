@@ -28,6 +28,11 @@ class ReproduceProblem(unittest.TestCase):
         self.assertEqual(len(result.stuck_holding), POOL_SIZE)
         self.assertEqual(set(result.stuck_holding.values()), {1})
 
+    def test_naive_burst_is_reported_as_a_deadlock(self):
+        result = run_burst(naive_place_order_steps(), POOL_SIZE, make_pool())
+        self.assertTrue(result.deadlocked)
+        self.assertFalse(result.timed_out)
+
     def test_larger_burst_also_stops_everything(self):
         result = run_burst(naive_place_order_steps(), 3 * POOL_SIZE, make_pool())
         self.assertEqual(result.completed, 0)
@@ -46,6 +51,18 @@ class FixWithOneConnectionPerRequest(unittest.TestCase):
         pool = make_pool()
         run_burst(place_order_steps(), 3 * POOL_SIZE, pool)
         self.assertEqual(pool.in_use(), 0)
+
+    def test_completed_burst_is_neither_deadlocked_nor_timed_out(self):
+        result = run_burst(place_order_steps(), 3 * POOL_SIZE, make_pool())
+        self.assertFalse(result.deadlocked)
+        self.assertFalse(result.timed_out)
+
+    def test_running_out_of_ticks_is_not_reported_as_a_deadlock(self):
+        result = run_burst(place_order_steps(), 30 * POOL_SIZE, make_pool(),
+                           max_ticks=20)
+        self.assertGreater(result.stuck, 0)
+        self.assertTrue(result.timed_out)
+        self.assertFalse(result.deadlocked)
 
     def test_fixed_handler_never_holds_two_connections(self):
         self.assertEqual(place_order_steps().count(CHECKOUT), 1)
