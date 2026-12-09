@@ -116,6 +116,7 @@ Every problem folder has the same structure:
 | 099 | [A price change that failed and rolled back still showed at checkout, and headphones sold for $1.99](problems/099-rolled-back-price-change-still-served-from-cache) |
 | 100 | [Opening the order list for big merchants pinned database CPU at 100% and every page took seconds](problems/100-exact-total-count-on-every-page-saturates-database) |
 | 101 | [Japanese customers were charged ¥50,000 for a ¥500 order, and Kuwaiti orders went through at a tenth of the price](problems/101-jpy-charges-sent-100x-minor-units-assume-two-decimals) |
+| 102 | [Payment webhooks for customers with accented names were rejected as forged and their orders stayed unpaid](problems/102-webhooks-with-accented-names-rejected-signature-checked-on-reserialized-json) |
 <!-- INDEX:END -->
 
 ## Run the tests
