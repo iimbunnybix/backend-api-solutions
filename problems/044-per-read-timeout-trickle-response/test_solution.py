@@ -65,6 +65,14 @@ class FixWithTotalDeadline(unittest.TestCase):
         with self.assertRaisesRegex(DeadlineExceeded, "300 bytes"):
             download_with_deadline(sock, clock)
 
+    def test_chunk_larger_than_one_read_is_received_in_full(self):
+        sock, clock = make_socket([(0.1, b"a" * 3000)])
+        self.assertEqual(len(download_with_deadline(sock, clock)), 3000)
+
+    def test_naive_client_also_receives_large_chunk_in_full(self):
+        sock, _clock = make_socket([(0.1, b"a" * 3000)])
+        self.assertEqual(len(naive_download(sock)), 3000)
+
     def test_empty_response_returns_empty_body(self):
         sock, clock = make_socket([])
         self.assertEqual(download_with_deadline(sock, clock), b"")

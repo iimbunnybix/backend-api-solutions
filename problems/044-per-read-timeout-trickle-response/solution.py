@@ -55,8 +55,13 @@ class FakeSlowSocket:
             self.plan[0] = (delay - timeout, chunk)
             raise TimeoutError(f"no data for {timeout:.1f}s")
         self.clock.advance(delay)
+        if len(chunk) > max_bytes:
+            # Like a real socket, unread bytes stay buffered and are
+            # returned by the next recv() without any further wait.
+            self.plan[0] = (0.0, chunk[max_bytes:])
+            return chunk[:max_bytes]
         self.plan.pop(0)
-        return chunk[:max_bytes]
+        return chunk
 
 
 def naive_download(sock: FakeSlowSocket,
