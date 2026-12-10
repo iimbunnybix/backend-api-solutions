@@ -117,6 +117,7 @@ Every problem folder has the same structure:
 | 100 | [Opening the order list for big merchants pinned database CPU at 100% and every page took seconds](problems/100-exact-total-count-on-every-page-saturates-database) |
 | 101 | [Japanese customers were charged ¥50,000 for a ¥500 order, and Kuwaiti orders went through at a tenth of the price](problems/101-jpy-charges-sent-100x-minor-units-assume-two-decimals) |
 | 102 | [Payment webhooks for customers with accented names were rejected as forged and their orders stayed unpaid](problems/102-webhooks-with-accented-names-rejected-signature-checked-on-reserialized-json) |
+| 103 | [A sales rep removed one quote line, but a different line vanished and the customer was billed for the one they dropped](problems/103-sales-rep-removed-one-quote-line-but-a-different-line-vanished) |
 <!-- INDEX:END -->
 
 ## Run the tests
