@@ -120,6 +120,7 @@ Every problem folder has the same structure:
 | 103 | [A sales rep removed one quote line, but a different line vanished and the customer was billed for the one they dropped](problems/103-sales-rep-removed-one-quote-line-but-a-different-line-vanished) |
 | 104 | [A customer downloaded their invoice and got another company's PDF](problems/104-customer-downloaded-their-invoice-and-got-another-companys-pdf) |
 | 105 | [Prices changed, but the API served the old prices for days after a reboot](problems/105-prices-changed-but-the-api-served-old-prices-for-days-after-a-reboot) |
+| 106 | [Customers logged in with their phone and found an empty account with no order history](problems/106-customers-logged-in-with-their-phone-and-found-an-empty-account-with-no-order-history) |
 <!-- INDEX:END -->
 
 ## Run the tests
