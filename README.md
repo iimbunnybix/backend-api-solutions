@@ -119,6 +119,7 @@ Every problem folder has the same structure:
 | 102 | [Payment webhooks for customers with accented names were rejected as forged and their orders stayed unpaid](problems/102-webhooks-with-accented-names-rejected-signature-checked-on-reserialized-json) |
 | 103 | [A sales rep removed one quote line, but a different line vanished and the customer was billed for the one they dropped](problems/103-sales-rep-removed-one-quote-line-but-a-different-line-vanished) |
 | 104 | [A customer downloaded their invoice and got another company's PDF](problems/104-customer-downloaded-their-invoice-and-got-another-companys-pdf) |
+| 105 | [Prices changed, but the API served the old prices for days after a reboot](problems/105-prices-changed-but-the-api-served-old-prices-for-days-after-a-reboot) |
 <!-- INDEX:END -->
 
 ## Run the tests
