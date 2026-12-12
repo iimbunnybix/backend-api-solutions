@@ -34,13 +34,21 @@ Nothing in the queue looked at how long a job had already waited.
 3. A `LOW` job competes as `HIGH` after 2 × 30 s = 60 s
    (`max_wait_bound`), and from then on it is served in arrival order.
 
-With the same load, all **5 invoice jobs start after 60–64 s**, and the worst
-webhook wait rises from 0 s to **5 s** (one second per promoted job). A fresh
-`HIGH` job still beats a fresh `LOW` job.
+With the same load, all **5 invoice jobs start after 60–64 s**. The price is
+paid by webhooks: the 5 promoted jobs push every later webhook back by one
+second each, so **every webhook from t=60 onward waits 5 s** (535 of them in
+the 10-minute run). Because the worker runs at exactly 100% capacity, that
+5-job backlog never drains: it is a permanent +5 s shift, and the last 5
+webhooks have not started when the window ends. As soon as there is spare
+capacity the backlog clears: in a run where webhooks slow to one every 2 s at
+t=300, the wait falls 5 → 4 → 3 → 2 → 1 → 0 s by the webhook that arrives at
+t=310. A fresh `HIGH` job still beats a fresh `LOW` job.
 
 ## Trade-offs
-- Aging moves latency from high to low priority jobs: during the sale each
-  promoted job delays webhooks by its run time. Long low-priority jobs (a
+- Aging moves latency from high to low priority jobs: each promoted job adds
+  its run time to the wait of **every** later webhook until the worker gets
+  spare capacity to work the backlog off. At 100% utilisation that never
+  happens, so the delay is permanent, not a one-off spike. Long low-priority jobs (a
   10-minute report) should run on a separate pool instead (see problem 015).
 - The bound holds only while the worker keeps up with `HIGH` arrivals. If
   arrivals exceed capacity, every queue grows without limit and the fix is
