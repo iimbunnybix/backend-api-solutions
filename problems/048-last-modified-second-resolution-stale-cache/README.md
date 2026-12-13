@@ -29,11 +29,13 @@ within the second it names, and the API had no other validator to fall back to.
 1. **Strong ETag from the row version** (`"v2"`), bumped on every update, so
    two changes in the same millisecond still get different validators.
 2. **`If-None-Match` takes precedence**: when it is present,
-   `If-Modified-Since` is ignored, as RFC 9110 (section 13.2.2) requires.
+   `If-Modified-Since` is ignored, as RFC 9110 (section 13.2.2) requires. It
+   uses the weak comparison (section 13.1.2), so a `W/"v2"` that a compressing
+   proxy produced still matches, and `*` matches any existing product.
 3. **`Last-Modified` is only sent once its second is over.** While the clock is
    still in the modification second, another update could get the same date, so
    the date is withheld and an `If-Modified-Since` for that second is not
-   trusted. Clients that only use dates (some proxies) then get a full `200`
+   trusted. A malformed date is ignored, as section 13.1.3 requires. Clients that only use dates (some proxies) then get a full `200`
    instead of a wrong `304`.
 
 With the same sequence the app shows **1,999** after revalidation. Unchanged

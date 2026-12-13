@@ -111,7 +111,7 @@ def is_not_modified(product: Product, now: float, request_headers: dict[str, str
     if_none_match = request_headers.get("If-None-Match")
     # If-None-Match wins; If-Modified-Since is ignored when it is present.
     if if_none_match is not None:
-        return strong_etag(product) in parse_etag_list(if_none_match)
+        return etag_matches(strong_etag(product), if_none_match)
     since = request_headers.get("If-Modified-Since")
     if since is None or not last_modified_is_safe(product, now):
         return False
@@ -120,6 +120,31 @@ def is_not_modified(product: Product, now: float, request_headers: dict[str, str
     if since_seconds is None:
         return False
     return int(product.modified_at) <= since_seconds
+
+
+WEAK_PREFIX = "W/"
+ANY_ETAG = "*"
+
+
+def opaque_tag(etag: str) -> str:
+    """Drop a leading W/ so a weakened tag compares equal to the original."""
+    if etag.startswith(WEAK_PREFIX):
+        return etag[len(WEAK_PREFIX):]
+    return etag
+
+
+def etag_matches(current_etag: str, if_none_match: str) -> bool:
+    """Weak comparison, which RFC 9110 section 13.1.2 requires for If-None-Match.
+
+    Proxies that compress responses (nginx gzip, for example) turn "v1" into
+    W/"v1"; a strong comparison would then never answer 304.
+    """
+    if if_none_match.strip() == ANY_ETAG:
+        return True
+    for tag in parse_etag_list(if_none_match):
+        if opaque_tag(tag) == opaque_tag(current_etag):
+            return True
+    return False
 
 
 def parse_etag_list(header_value: str) -> list[str]:

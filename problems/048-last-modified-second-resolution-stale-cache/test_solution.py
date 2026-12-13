@@ -52,6 +52,24 @@ class FixWithVersionEtag(unittest.TestCase):
         self.assertEqual(fixed_get(store, "sku-1", headers).status, HTTP_NOT_MODIFIED)
 
 
+class FixWeakComparison(unittest.TestCase):
+    def test_etag_weakened_by_a_proxy_still_gives_304(self):
+        store = store_with_price(CORRECT_PRICE)
+        store.clock.now += 10
+        weakened = {"If-None-Match": 'W/"v1"'}
+        self.assertEqual(fixed_get(store, "sku-1", weakened).status, HTTP_NOT_MODIFIED)
+
+    def test_weakened_old_etag_still_gets_the_new_price(self):
+        store = store_with_price(TYPO_PRICE)
+        store.set_price("sku-1", CORRECT_PRICE)
+        response = fixed_get(store, "sku-1", {"If-None-Match": 'W/"v1"'})
+        self.assertEqual(response.price_cents, CORRECT_PRICE)
+
+    def test_star_matches_any_existing_product(self):
+        store = store_with_price(CORRECT_PRICE)
+        self.assertEqual(fixed_get(store, "sku-1", {"If-None-Match": "*"}).status, HTTP_NOT_MODIFIED)
+
+
 class FixLastModifiedTiming(unittest.TestCase):
     def test_last_modified_is_withheld_during_the_modification_second(self):
         store = store_with_price(CORRECT_PRICE)
