@@ -82,6 +82,18 @@ class FixLastModifiedTiming(unittest.TestCase):
         store.set_price("sku-1", CORRECT_PRICE)
         self.assertEqual(fixed_get(store, "sku-1", since).price_cents, CORRECT_PRICE)
 
+    def test_malformed_if_modified_since_is_ignored_and_gets_a_full_response(self):
+        store = store_with_price(CORRECT_PRICE)
+        store.clock.now += 10
+        response = fixed_get(store, "sku-1", {"If-Modified-Since": "not a date"})
+        self.assertEqual(response.status, HTTP_OK)
+        self.assertEqual(response.price_cents, CORRECT_PRICE)
+
+    def test_empty_if_modified_since_is_ignored(self):
+        store = store_with_price(CORRECT_PRICE)
+        store.clock.now += 10
+        self.assertEqual(fixed_get(store, "sku-1", {"If-Modified-Since": ""}).status, HTTP_OK)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -57,9 +57,20 @@ def http_date(epoch_seconds: float) -> str:
     return formatdate(int(epoch_seconds), usegmt=True)
 
 
-def parse_http_date(value: str) -> int:
-    """Parse an HTTP date into whole epoch seconds."""
-    return int(parsedate_to_datetime(value).timestamp())
+def parse_http_date(value: str) -> int | None:
+    """Parse an HTTP date into whole epoch seconds, or None if it is not valid.
+
+    RFC 9110 section 13.1.3 says an invalid If-Modified-Since must be ignored,
+    so a bad header from an old client or proxy must not turn into a 500.
+    """
+    try:
+        parsed = parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return None
+    # A date without a timezone would be read in the server's local time.
+    if parsed.tzinfo is None:
+        return None
+    return int(parsed.timestamp())
 
 
 def naive_get(store: ProductStore, product_id: str, request_headers: dict[str, str]) -> Response:
@@ -104,7 +115,11 @@ def is_not_modified(product: Product, now: float, request_headers: dict[str, str
     since = request_headers.get("If-Modified-Since")
     if since is None or not last_modified_is_safe(product, now):
         return False
-    return int(product.modified_at) <= parse_http_date(since)
+    since_seconds = parse_http_date(since)
+    # An unparseable date counts as if the header were absent.
+    if since_seconds is None:
+        return False
+    return int(product.modified_at) <= since_seconds
 
 
 def parse_etag_list(header_value: str) -> list[str]:
