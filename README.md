@@ -123,6 +123,7 @@ Every problem folder has the same structure:
 | 106 | [Customers logged in with their phone and found an empty account with no order history](problems/106-customers-logged-in-with-their-phone-and-found-an-empty-account-with-no-order-history) |
 | 107 | [Customers opened the CSV export in Excel and every accented name was garbled](problems/107-customers-opened-the-csv-export-in-excel-and-every-accented-name-was-garbled) |
 | 108 | [Product pages showed broken images because the database row was saved before the upload finished](problems/108-product-pages-showed-broken-images-because-the-database-row-was-saved-before-the-upload-finished) |
+| 109 | [Partner locked out of the API for hours because rejected retries counted against its rate limit](problems/109-partner-locked-out-of-the-api-for-hours-because-rejected-retries-counted-against-its-rate-limit) |
 <!-- INDEX:END -->
 
 ## Run the tests
