@@ -36,7 +36,8 @@ Fix both sides, so either one alone prevents the long tail:
    else, including every 5xx, gets `no-store`. With only this fix the last
    error is served at second 629, inside the outage, and **0** after it.
 2. **The proxy honours `no-store` and caps error TTLs** (`storable_entry`).
-   If an origin still sends a long `max-age` on a 5xx, the proxy keeps it for
+   If an origin still sends a long `max-age` on a 5xx (or any other status
+   outside the cacheable list, such as a 429), the proxy keeps it for
    at most 5 s (`ERROR_MAX_AGE_CAP_SECONDS`) and never serves it stale. With
    the original origin and the fixed proxy, errors stop by second 633.
 3. **`stale-if-error` serves the last good copy during the outage**

@@ -16,7 +16,8 @@ from typing import Callable
 SUCCESS_MAX_AGE_SECONDS = 300
 # How long after expiry a good copy may still be served while the origin errors.
 STALE_IF_ERROR_SECONDS = 600
-# Even a misconfigured origin cannot make the proxy keep a 5xx longer than this.
+# Even a misconfigured origin cannot make the proxy keep an error (any status
+# outside CACHEABLE_STATUSES, such as a 503 or a 429) longer than this.
 ERROR_MAX_AGE_CAP_SECONDS = 5
 HTTP_OK = 200
 HTTP_SERVICE_UNAVAILABLE = 503
@@ -131,8 +132,9 @@ def storable_entry(response: Response, now: int) -> CacheEntry | None:
     max_age = directives.get("max-age")
     if "no-store" in directives or not max_age:
         return None
-    if response.status >= FIRST_SERVER_ERROR:
+    if response.status not in CACHEABLE_STATUSES:
         # Defence in depth: an origin that forgets no-store gets a tiny error TTL
+        # for every non-cacheable status, not only 5xx (a 429 is just as temporary)
         # (enough to shield it from a stampede) and never stale-if-error.
         return CacheEntry(response, now, min(max_age, ERROR_MAX_AGE_CAP_SECONDS), 0)
     stale_if_error = directives.get("stale-if-error") or 0

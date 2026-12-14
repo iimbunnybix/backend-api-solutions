@@ -8,6 +8,7 @@ from solution import (ERROR_MAX_AGE_CAP_SECONDS, HTTP_OK, HTTP_SERVICE_UNAVAILAB
 OUTAGE_START = 100
 OUTAGE_END = 130
 PATH = "/products/1"
+HTTP_TOO_MANY_REQUESTS = 429
 # simulate_outage defaults: outage from second 600 for 30 seconds.
 SIMULATED_RECOVERY_SECOND = 630
 
@@ -71,6 +72,10 @@ class FixProxyCache(unittest.TestCase):
 
     def test_error_ttl_is_capped_for_a_misconfigured_origin(self):
         entry = storable_entry(naive_cache_headers(Response(HTTP_SERVICE_UNAVAILABLE, "down")), now=0)
+        self.assertEqual(entry.max_age, ERROR_MAX_AGE_CAP_SECONDS)
+
+    def test_rate_limited_429_ttl_is_capped_for_a_misconfigured_origin(self):
+        entry = storable_entry(naive_cache_headers(Response(HTTP_TOO_MANY_REQUESTS, "slow down")), now=0)
         self.assertEqual(entry.max_age, ERROR_MAX_AGE_CAP_SECONDS)
 
     def test_error_never_gets_stale_if_error(self):
