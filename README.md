@@ -126,6 +126,7 @@ Every problem folder has the same structure:
 | 109 | [Partner locked out of the API for hours because rejected retries counted against its rate limit](problems/109-partner-locked-out-of-the-api-for-hours-because-rejected-retries-counted-against-its-rate-limit) |
 | 110 | [Report downloads returned 404 when the app retried, because the first read deleted the result](problems/110-report-downloads-returned-404-when-the-app-retried-because-the-first-read-deleted-the-result) |
 | 111 | [Mobile app failed to load about one order in a thousand, because whole-second timestamps lost their fraction](problems/111-mobile-app-failed-to-load-one-order-in-a-thousand-because-whole-second-timestamps-lost-their-fraction) |
+| 112 | [Admin export listed some orders twice and skipped others, because pages were sorted by date alone](problems/112-admin-export-listed-some-orders-twice-and-skipped-others-because-pages-were-sorted-by-date-alone) |
 <!-- INDEX:END -->
 
 ## Run the tests
