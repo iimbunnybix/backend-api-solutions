@@ -44,7 +44,9 @@ Fix both sides, so either one alone prevents the long tail:
    (RFC 5861). When a refetch returns a 5xx and an expired good copy is
    still within its `stale-if-error` window, the proxy returns that copy and
    keeps it. With both fixes clients see **0** errors, even during the
-   30 seconds the origin was down.
+   30 seconds the origin was down. If the origin later sends a newer good
+   page marked `no-store`, the proxy drops the old copy, so an outage can
+   never serve a version older than one clients have already seen.
 
 ## Trade-offs
 - `stale-if-error` serves content up to 10 minutes past its TTL during an

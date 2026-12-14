@@ -108,6 +108,21 @@ class FixProxyCache(unittest.TestCase):
         self.assertEqual(status_at(clock, proxy, OUTAGE_END), HTTP_OK)
         self.assertEqual(origin.calls, calls_before + 1)
 
+    def test_newer_no_store_page_replaces_the_old_copy_for_later_errors(self):
+        clock = FakeClock()
+        queued_responses = [
+            fixed_cache_headers(Response(HTTP_OK, "v1")),
+            Response(HTTP_OK, "v2", {"Cache-Control": "no-store"}),
+            Response(HTTP_SERVICE_UNAVAILABLE, "down"),
+        ]
+        proxy = FixedProxyCache(clock, lambda path: queued_responses.pop(0))
+        proxy.get(PATH)
+        clock.now = 400
+        self.assertEqual(proxy.get(PATH).body, "v2")
+        clock.now = 401
+        # v1 must not come back: clients have already seen the newer v2.
+        self.assertEqual(proxy.get(PATH).body, "down")
+
     def test_outage_is_invisible_to_clients_with_both_fixes(self):
         report = simulate_outage(fixed_cache_headers, FixedProxyCache)
         self.assertEqual(report.errors_during_outage + report.errors_after_recovery, 0)

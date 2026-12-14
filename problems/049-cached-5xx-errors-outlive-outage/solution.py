@@ -162,6 +162,11 @@ class FixedProxyCache:
         new_entry = storable_entry(response, now)
         if new_entry is not None:
             self.entries[path] = new_entry
+        elif response.status in CACHEABLE_STATUSES:
+            # The origin sent a newer real answer it does not want kept. Drop the
+            # older copy so a later outage cannot serve a version older than one
+            # clients have already seen.
+            self.entries.pop(path, None)
         return response
 
 
