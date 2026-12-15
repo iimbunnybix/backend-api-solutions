@@ -109,6 +109,18 @@ class FixMigrationCheck(unittest.TestCase):
         columns = {"orders.id": "BIGINT", "order_items.order_id": "int8"}
         self.assertEqual(migration_problems(columns, "orders.id", ["order_items.order_id"]), [])
 
+    def test_bigint_with_unsigned_or_display_width_counts_as_migrated(self):
+        columns = {"orders.id": "BIGINT UNSIGNED", "order_items.order_id": "bigint(20)",
+                   "payments.order_id": "bigint(20) unsigned"}
+        problems = migration_problems(columns, "orders.id", ["order_items.order_id", "payments.order_id"])
+        self.assertEqual(problems, [])
+
+    def test_unsigned_int_is_still_flagged_as_32_bit(self):
+        columns = {"orders.id": "int unsigned", "order_items.order_id": "int(11)"}
+        problems = migration_problems(columns, "orders.id", ["order_items.order_id"])
+        self.assertEqual(problems, ["orders.id is int unsigned; migrate it to bigint",
+                                    "order_items.order_id is int(11); migrate it to bigint"])
+
     def test_bigint_allocator_survives_where_int_failed(self):
         allocator = IdAllocator(next_id=INT32_MAX, max_id=2**63 - 1)
         allocator.allocate(next_power_of_two(10_000))

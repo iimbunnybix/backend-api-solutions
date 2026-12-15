@@ -140,6 +140,12 @@ class HeadroomMonitor:
         return days_left is not None and days_left <= self.alert_lead_days
 
 
+def base_type(column_type: str) -> str:
+    """Type name only: MySQL reports "bigint(20) unsigned" for a plain BIGINT key."""
+    without_width = column_type.lower().split("(")[0]
+    return without_width.split()[0]
+
+
 def migration_problems(column_types: dict[str, str], primary_key: str,
                        referencing_columns: list[str]) -> list[str]:
     """List columns that would still overflow after the key passes 2^31 - 1.
@@ -150,7 +156,7 @@ def migration_problems(column_types: dict[str, str], primary_key: str,
     problems = []
     for column in [primary_key, *referencing_columns]:
         column_type = column_types[column].lower()
-        if column_type not in SIXTY_FOUR_BIT_TYPES:
+        if base_type(column_type) not in SIXTY_FOUR_BIT_TYPES:
             problems.append(f"{column} is {column_type}; migrate it to bigint")
     return problems
 
