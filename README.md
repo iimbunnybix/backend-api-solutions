@@ -128,6 +128,7 @@ Every problem folder has the same structure:
 | 111 | [Mobile app failed to load about one order in a thousand, because whole-second timestamps lost their fraction](problems/111-mobile-app-failed-to-load-one-order-in-a-thousand-because-whole-second-timestamps-lost-their-fraction) |
 | 112 | [Admin export listed some orders twice and skipped others, because pages were sorted by date alone](problems/112-admin-export-listed-some-orders-twice-and-skipped-others-because-pages-were-sorted-by-date-alone) |
 | 113 | [CRM sync restarted from page one whenever the last contact on a page was deleted](problems/113-crm-sync-restarted-from-page-one-whenever-the-last-contact-on-a-page-was-deleted) |
+| 114 | [One small GraphQL query asked for millions of rows and took the shop API down](problems/114-one-small-graphql-query-asked-for-millions-of-rows-and-took-the-shop-api-down) |
 <!-- INDEX:END -->
 
 ## Run the tests
