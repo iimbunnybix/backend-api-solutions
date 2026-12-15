@@ -74,6 +74,24 @@ class FixHeadroomMonitor(unittest.TestCase):
         monitor = monitor_with_daily_rate(ids_per_day=1_000, days=1)
         self.assertIsNone(monitor.days_until_exhaustion())
 
+    def test_monitor_without_readings_has_no_forecast(self):
+        monitor = HeadroomMonitor()
+        self.assertIsNone(monitor.days_until_exhaustion())
+        self.assertFalse(monitor.should_alert())
+
+    def test_same_day_rerun_as_the_only_readings_does_not_crash(self):
+        monitor = HeadroomMonitor()
+        monitor.record(5, 100)
+        monitor.record(5, 200)
+        self.assertIsNone(monitor.days_until_exhaustion())
+
+    def test_same_day_rerun_replaces_the_reading_and_keeps_the_full_window(self):
+        monitor = monitor_with_daily_rate(ids_per_day=1_000, days=8)
+        monitor.record(7, 14_000)
+        # Still 8 readings for days 0-7; the re-run must not push day 0 out.
+        self.assertEqual(len(monitor.readings), 8)
+        self.assertEqual(monitor.ids_per_day(), 2_000)
+
     def test_exhausted_counter_reports_zero_days(self):
         monitor = monitor_with_daily_rate(ids_per_day=0, days=2, start_id=INT32_MAX)
         self.assertEqual(monitor.days_until_exhaustion(), 0.0)

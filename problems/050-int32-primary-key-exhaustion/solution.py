@@ -108,7 +108,10 @@ class HeadroomMonitor:
         self.readings: deque[tuple[int, int]] = deque(maxlen=window_days + 1)
 
     def record(self, day: int, last_allocated_id: int) -> None:
-        """Store one daily reading of the id counter."""
+        """Store one daily reading; a re-run on the same day replaces the earlier one."""
+        # Two readings for one day would make the window span zero days.
+        if self.readings and self.readings[-1][0] == day:
+            self.readings.pop()
         self.readings.append((day, last_allocated_id))
 
     def ids_per_day(self) -> float:
@@ -120,7 +123,9 @@ class HeadroomMonitor:
         return (last_id - first_id) / (last_day - first_day)
 
     def days_until_exhaustion(self) -> float | None:
-        """Days left at the recent rate; None when nothing is being allocated."""
+        """Days left at the recent rate; None without readings or when nothing is allocated."""
+        if not self.readings:
+            return None
         remaining = self.max_id - self.readings[-1][1]
         if remaining <= 0:
             return 0.0
