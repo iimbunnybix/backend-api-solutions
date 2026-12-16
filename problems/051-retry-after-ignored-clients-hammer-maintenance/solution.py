@@ -77,9 +77,17 @@ def parse_retry_after(value: str | None, now_epoch: float) -> float | None:
     return min(max(wait, 0.0), MAX_RETRY_AFTER_SECONDS)
 
 
+def find_header(headers: dict[str, str], wanted_name: str) -> str | None:
+    """Look up a header ignoring case: HTTP/2 always sends names in lowercase."""
+    for name, value in headers.items():
+        if name.lower() == wanted_name.lower():
+            return value
+    return None
+
+
 def next_delay(response: Response, attempt: int, now_epoch: float) -> float:
     """How long to wait before the next attempt: the server's hint wins over our guess."""
-    hinted = parse_retry_after(response.headers.get("Retry-After"), now_epoch)
+    hinted = parse_retry_after(find_header(response.headers, "Retry-After"), now_epoch)
     if hinted is not None:
         return hinted
     return exponential_backoff(attempt)

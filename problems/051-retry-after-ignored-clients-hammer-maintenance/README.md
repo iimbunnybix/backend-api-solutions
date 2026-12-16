@@ -16,7 +16,8 @@ The server's `Retry-After` header — the one piece of information that said
 
 ## Solution
 `polite_get`:
-1. Parses `Retry-After` in both forms allowed by RFC 9110: a number of
+1. Finds `Retry-After` whatever its letter case (HTTP/2 sends header names in
+   lowercase) and parses it in both forms allowed by RFC 9110: a number of
    seconds (`120`) or an HTTP-date (`Fri, 15 Jan 2027 08:02:00 GMT`).
    A date in the past means "retry now"; unparseable or negative values are
    ignored and the client falls back to exponential backoff.

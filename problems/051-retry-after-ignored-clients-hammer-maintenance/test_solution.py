@@ -33,9 +33,11 @@ class FakeClock:
 class MaintenanceServer:
     """Returns 503 + Retry-After until maintenance ends, then 200."""
 
-    def __init__(self, clock: FakeClock, retry_after: str | None = str(MAINTENANCE_SECONDS)) -> None:
+    def __init__(self, clock: FakeClock, retry_after: str | None = str(MAINTENANCE_SECONDS),
+                 header_name: str = "Retry-After") -> None:
         self.clock = clock
         self.retry_after = retry_after
+        self.header_name = header_name
         self.ends_at = START_EPOCH + MAINTENANCE_SECONDS
         self.requests = 0
 
@@ -43,7 +45,7 @@ class MaintenanceServer:
         self.requests += 1
         if self.clock.now() >= self.ends_at:
             return Response(200, body="stock: 7")
-        headers = {} if self.retry_after is None else {"Retry-After": self.retry_after}
+        headers = {} if self.retry_after is None else {self.header_name: self.retry_after}
         return Response(503, headers=headers)
 
 
@@ -73,6 +75,13 @@ class FixHonourRetryAfter(unittest.TestCase):
         response = polite_get(server, clock, "/stock/42", deadline_seconds=300)
         self.assertEqual(response.status, 200)
         self.assertEqual(server.requests, 2)
+
+    def test_lowercase_header_from_http2_is_honoured(self):
+        clock = FakeClock()
+        server = MaintenanceServer(clock, header_name="retry-after")
+        response = polite_get(server, clock, "/stock/42", deadline_seconds=300)
+        self.assertEqual(response.status, 200)
+        self.assertEqual(clock.sleeps, [120.0])
 
     def test_client_fails_fast_when_wait_exceeds_deadline(self):
         clock = FakeClock()
