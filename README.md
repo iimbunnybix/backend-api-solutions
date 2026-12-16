@@ -129,6 +129,7 @@ Every problem folder has the same structure:
 | 112 | [Admin export listed some orders twice and skipped others, because pages were sorted by date alone](problems/112-admin-export-listed-some-orders-twice-and-skipped-others-because-pages-were-sorted-by-date-alone) |
 | 113 | [CRM sync restarted from page one whenever the last contact on a page was deleted](problems/113-crm-sync-restarted-from-page-one-whenever-the-last-contact-on-a-page-was-deleted) |
 | 114 | [One small GraphQL query asked for millions of rows and took the shop API down](problems/114-one-small-graphql-query-asked-for-millions-of-rows-and-took-the-shop-api-down) |
+| 115 | [Two customers turned up for the same meeting room because a full-day booking was accepted around a one-hour one](problems/115-long-booking-around-a-short-one-double-books-the-room) |
 <!-- INDEX:END -->
 
 ## Run the tests
