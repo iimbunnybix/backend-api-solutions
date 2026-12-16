@@ -21,7 +21,9 @@ The server's `Retry-After` header — the one piece of information that said
    seconds (`120`) or an HTTP-date (`Fri, 15 Jan 2027 08:02:00 GMT`).
    A date in the past means "retry now"; unparseable or negative values are
    ignored and the client falls back to exponential backoff.
-2. Caps the hint at 300 s so a misconfigured server cannot park workers.
+2. Gives up at once when the hint is above 300 s, so a misconfigured server
+   cannot park workers. The hint is never shortened: sleeping 300 s of a
+   3,600 s maintenance would block a worker for a retry that must fail.
 3. Checks the caller's deadline before sleeping. If the server's wait does not
    fit, it fails immediately instead of retrying early (which cannot succeed).
 

@@ -6,7 +6,8 @@ ignored the header and retried on its own exponential schedule, so every
 caller burned through all its retries in a few seconds, then failed the user's
 request even though waiting would have worked. This client reads Retry-After
 (both the seconds form and the HTTP-date form), waits that long when it fits
-in the caller's deadline, and gives up immediately when it does not.
+in the caller's deadline (and our own limit), and gives up immediately when it
+does not.
 """
 from __future__ import annotations
 
@@ -18,7 +19,8 @@ from typing import Protocol
 RETRYABLE_STATUSES = (429, 503)
 MAX_ATTEMPTS = 5
 BASE_BACKOFF_SECONDS = 0.1
-# A buggy or hostile server must not be able to park our workers for an hour.
+# A buggy or hostile server must not be able to park our workers for an hour,
+# so a longer wait makes the client give up instead of sleeping.
 MAX_RETRY_AFTER_SECONDS = 300.0
 
 
@@ -64,7 +66,7 @@ def parse_retry_after(value: str | None, now_epoch: float) -> float | None:
         return None
     text = value.strip()
     if text.isdigit():
-        return min(float(text), MAX_RETRY_AFTER_SECONDS)
+        return float(text)
     try:
         retry_at = parsedate_to_datetime(text)
     except (TypeError, ValueError):
@@ -74,7 +76,7 @@ def parse_retry_after(value: str | None, now_epoch: float) -> float | None:
         retry_at = retry_at.replace(tzinfo=timezone.utc)
     wait = retry_at.timestamp() - now_epoch
     # A date in the past means "you may retry now".
-    return min(max(wait, 0.0), MAX_RETRY_AFTER_SECONDS)
+    return max(wait, 0.0)
 
 
 def find_header(headers: dict[str, str], wanted_name: str) -> str | None:
@@ -94,16 +96,21 @@ def next_delay(response: Response, attempt: int, now_epoch: float) -> float:
 
 
 def polite_get(transport: Transport, clock: Clock, path: str, deadline_seconds: float) -> Response:
-    """GET with retries that follow Retry-After and never overrun the caller's deadline."""
+    """GET with retries that follow Retry-After and never overrun the caller's deadline.
+
+    A wait above the deadline or MAX_RETRY_AFTER_SECONDS is never shortened:
+    an early retry would only reach a server that is still down.
+    """
     deadline = clock.now() + deadline_seconds
     response = transport.send(path)
     for attempt in range(1, MAX_ATTEMPTS):
         if response.status not in RETRYABLE_STATUSES:
             return response
         delay = next_delay(response, attempt, clock.now())
-        if clock.now() + delay > deadline:
-            # Waiting would blow the deadline, and retrying sooner is pointless
-            # because the server told us it is not ready. Fail fast instead.
+        misses_deadline = clock.now() + delay > deadline
+        if misses_deadline or delay > MAX_RETRY_AFTER_SECONDS:
+            # Retrying sooner is pointless because the server told us it is not
+            # ready. Fail fast instead.
             return response
         clock.sleep(delay)
         response = transport.send(path)

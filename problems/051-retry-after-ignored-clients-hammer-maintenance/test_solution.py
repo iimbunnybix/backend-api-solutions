@@ -91,6 +91,22 @@ class FixHonourRetryAfter(unittest.TestCase):
         self.assertEqual(server.requests, 1)
         self.assertEqual(clock.sleeps, [])
 
+    def test_client_does_not_park_for_a_wait_above_the_limit(self):
+        clock = FakeClock()
+        server = MaintenanceServer(clock, retry_after="3600")
+        # The wait would fit in this deadline, but it is above our own limit.
+        response = polite_get(server, clock, "/stock/42", deadline_seconds=7200)
+        self.assertEqual(response.status, 503)
+        self.assertEqual(server.requests, 1)
+        self.assertEqual(clock.sleeps, [])
+
+    def test_wait_exactly_at_the_limit_is_honoured(self):
+        clock = FakeClock()
+        server = MaintenanceServer(clock, retry_after=str(int(MAX_RETRY_AFTER_SECONDS)))
+        response = polite_get(server, clock, "/stock/42", deadline_seconds=600)
+        self.assertEqual(response.status, 200)
+        self.assertEqual(clock.sleeps, [MAX_RETRY_AFTER_SECONDS])
+
     def test_missing_header_falls_back_to_exponential_backoff(self):
         clock = FakeClock()
         server = MaintenanceServer(clock, retry_after=None)
@@ -106,8 +122,8 @@ class FixParseRetryAfter(unittest.TestCase):
         past = datetime.fromtimestamp(START_EPOCH - 60, tz=timezone.utc)
         self.assertEqual(parse_retry_after(format_datetime(past, usegmt=True), START_EPOCH), 0.0)
 
-    def test_huge_value_is_capped(self):
-        self.assertEqual(parse_retry_after("86400", START_EPOCH), MAX_RETRY_AFTER_SECONDS)
+    def test_huge_value_is_returned_as_the_server_sent_it(self):
+        self.assertEqual(parse_retry_after("86400", START_EPOCH), 86400.0)
 
     def test_garbage_and_negative_values_are_ignored(self):
         self.assertIsNone(parse_retry_after("soon", START_EPOCH))
