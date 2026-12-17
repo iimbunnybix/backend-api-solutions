@@ -33,9 +33,10 @@ desynchronised connection with the original writer.
 - Encoding the whole body to compute its length needs the full body in
   memory. For large or streamed bodies use `Transfer-Encoding: chunked`
   instead of Content-Length.
-- `json.dumps` with the default `ensure_ascii=True` escapes non-ASCII as
-  `ë` and would hide this bug, at the cost of larger payloads; the fix
-  should not depend on that setting.
+- `json.dumps` with the default `ensure_ascii=True` writes `ë` as the six
+  ASCII characters `\u00eb`. The output is then pure ASCII, so its character
+  and byte counts are equal and this bug stays hidden, at the cost of larger
+  payloads. The fix should not depend on that setting.
 - A wrong length that is too *long* is just as bad: the client waits for
   bytes that never arrive until a timeout.
 
