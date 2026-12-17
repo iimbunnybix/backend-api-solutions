@@ -131,6 +131,7 @@ Every problem folder has the same structure:
 | 114 | [One small GraphQL query asked for millions of rows and took the shop API down](problems/114-one-small-graphql-query-asked-for-millions-of-rows-and-took-the-shop-api-down) |
 | 115 | [Two customers turned up for the same meeting room because a full-day booking was accepted around a one-hour one](problems/115-long-booking-around-a-short-one-double-books-the-room) |
 | 116 | [The tax auditor asked for nine invoices that never existed, because failed checkouts used up their numbers](problems/116-failed-checkouts-leave-gaps-in-invoice-numbers) |
+| 117 | [Customers who had already paid got payment reminders, because the script had misspelled a filter name](problems/117-misspelled-filter-name-returns-every-invoice) |
 <!-- INDEX:END -->
 
 ## Run the tests
