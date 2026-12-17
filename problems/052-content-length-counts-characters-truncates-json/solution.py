@@ -60,13 +60,17 @@ def _parse_headers(head: bytes) -> dict[str, str]:
 def read_one_response(stream: bytes) -> tuple[ParsedResponse, bytes]:
     """Read one response and return it with whatever bytes follow it.
 
-    Like a real client, it trusts Content-Length to know where the body ends.
+    Like a real client, it trusts Content-Length to know where the body ends,
+    and treats a body with fewer bytes than that as incomplete (RFC 9112).
     """
     head, separator, rest = stream.partition(HEADER_SEPARATOR)
     if not separator:
         raise ValueError(f"garbage on connection: {stream[:20]!r}")
     headers = _parse_headers(head)
     length = int(headers["content-length"])
+    # Slicing past the end would quietly return a short body as if it were whole.
+    if len(rest) < length:
+        raise ValueError(f"incomplete body: expected {length} bytes, got {len(rest)}")
     return ParsedResponse(headers, rest[:length]), rest[length:]
 
 

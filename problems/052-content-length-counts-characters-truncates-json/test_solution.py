@@ -47,6 +47,11 @@ class FixByteLength(unittest.TestCase):
         self.assertEqual(json.loads(emoji.body), "🚀")
         self.assertEqual(empty.body, b"")
 
+    def test_response_cut_off_mid_body_is_reported_as_incomplete(self):
+        cut_off_stream = build_response('{"total": 1200}')[:-5]
+        with self.assertRaisesRegex(ValueError, "incomplete body: expected 15 bytes, got 10"):
+            read_responses(cut_off_stream)
+
 
 if __name__ == "__main__":
     unittest.main()
