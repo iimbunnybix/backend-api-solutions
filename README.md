@@ -132,6 +132,7 @@ Every problem folder has the same structure:
 | 115 | [Two customers turned up for the same meeting room because a full-day booking was accepted around a one-hour one](problems/115-long-booking-around-a-short-one-double-books-the-room) |
 | 116 | [The tax auditor asked for nine invoices that never existed, because failed checkouts used up their numbers](problems/116-failed-checkouts-leave-gaps-in-invoice-numbers) |
 | 117 | [Customers who had already paid got payment reminders, because the script had misspelled a filter name](problems/117-misspelled-filter-name-returns-every-invoice) |
+| 118 | [Last year's revenue suddenly shrank after an employee deleted one old product category](problems/118-deleting-one-category-erases-products-and-sales-history) |
 <!-- INDEX:END -->
 
 ## Run the tests
