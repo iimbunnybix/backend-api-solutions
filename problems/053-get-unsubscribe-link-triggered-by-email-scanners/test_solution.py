@@ -1,4 +1,6 @@
+import re
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 from solution import (HTTP_BAD_REQUEST, HTTP_METHOD_NOT_ALLOWED, HTTP_NOT_FOUND, HTTP_OK,
                       MailingList, Request, naive_unsubscribe_handler,
@@ -88,6 +90,19 @@ class FixSafeGet(unittest.TestCase):
     def test_email_headers_advertise_one_click_post(self):
         headers = unsubscribe_email_headers("https://news.example.com/unsubscribe?token=t")
         self.assertEqual(headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click")
+
+
+    def test_confirm_button_works_for_token_with_plus_and_ampersand(self):
+        mailing_list = MailingList()
+        token = "ab+cd/e&f=="
+        mailing_list.add(ALICE, token)
+        page = unsubscribe_handler(mailing_list, Request("GET", query={"token": token})).body
+        # Read the token back out of the form action exactly as a browser would.
+        action = re.search(r'action="([^"]+)"', page).group(1)
+        posted_token = parse_qs(urlsplit(action).query)["token"][0]
+        response = unsubscribe_handler(mailing_list, post({"confirm": "yes"}, token=posted_token))
+        self.assertEqual(response.status, HTTP_OK)
+        self.assertFalse(mailing_list.is_subscribed(ALICE))
 
 
 if __name__ == "__main__":

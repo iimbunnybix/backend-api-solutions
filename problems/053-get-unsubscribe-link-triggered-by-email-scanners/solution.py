@@ -11,6 +11,7 @@ unsubscribe on POST, including the RFC 8058 one-click POST that mail clients sen
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from urllib.parse import quote
 
 HTTP_OK = 200
 HTTP_BAD_REQUEST = 400
@@ -63,9 +64,12 @@ def naive_unsubscribe_handler(mailing_list: MailingList, request: Request) -> Re
 
 def confirmation_page(token: str) -> str:
     """HTML with a button that POSTs back to the same link; showing it changes nothing."""
+    # Percent-encode the token: in a query string "+" means space and "&" starts
+    # a new parameter, so a raw Base64 token would come back changed.
+    encoded_token = quote(token, safe="")
     return (
         "<p>Unsubscribe from the newsletter?</p>"
-        f'<form method="post" action="/unsubscribe?token={token}">'
+        f'<form method="post" action="/unsubscribe?token={encoded_token}">'
         '<button type="submit">Unsubscribe</button></form>'
     )
 
