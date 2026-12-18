@@ -133,6 +133,7 @@ Every problem folder has the same structure:
 | 116 | [The tax auditor asked for nine invoices that never existed, because failed checkouts used up their numbers](problems/116-failed-checkouts-leave-gaps-in-invoice-numbers) |
 | 117 | [Customers who had already paid got payment reminders, because the script had misspelled a filter name](problems/117-misspelled-filter-name-returns-every-invoice) |
 | 118 | [Last year's revenue suddenly shrank after an employee deleted one old product category](problems/118-deleting-one-category-erases-products-and-sales-history) |
+| 119 | [Products without a price vanished from the catalog after page one](problems/119-products-without-a-price-vanished-from-the-catalog-after-page-one) |
 <!-- INDEX:END -->
 
 ## Run the tests
