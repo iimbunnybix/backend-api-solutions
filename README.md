@@ -134,6 +134,7 @@ Every problem folder has the same structure:
 | 117 | [Customers who had already paid got payment reminders, because the script had misspelled a filter name](problems/117-misspelled-filter-name-returns-every-invoice) |
 | 118 | [Last year's revenue suddenly shrank after an employee deleted one old product category](problems/118-deleting-one-category-erases-products-and-sales-history) |
 | 119 | [Products without a price vanished from the catalog after page one](problems/119-products-without-a-price-vanished-from-the-catalog-after-page-one) |
+| 120 | [Product images broke because cached API responses held expired signed URLs](problems/120-product-images-broke-because-cached-api-responses-held-expired-signed-urls) |
 <!-- INDEX:END -->
 
 ## Run the tests
