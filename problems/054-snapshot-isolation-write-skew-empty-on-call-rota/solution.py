@@ -116,6 +116,10 @@ def go_off_call(txn: Transaction, shift: str, doctor: str) -> None:
     succeeding. This is the "materialise the conflict" fix; in SQL it is
     SELECT ... FOR UPDATE on the shift row, or running at SERIALIZABLE.
     """
+    # A client retrying after a lost reply must get success, not
+    # NotEnoughCover: if the doctor is already off call, nothing changes.
+    if txn.read(doctor_key(shift, doctor)) != ON_CALL:
+        return
     txn.write(guard_key(shift), int(txn.read(guard_key(shift))) + 1)
     naive_go_off_call(txn, shift, doctor)
 

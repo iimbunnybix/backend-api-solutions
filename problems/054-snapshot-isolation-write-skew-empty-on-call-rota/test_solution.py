@@ -94,6 +94,14 @@ class FixGuardRow(unittest.TestCase):
         with self.assertRaises(NotEnoughCover):
             run_with_retry(store, lambda txn: go_off_call(txn, SHIFT, "alice"))
 
+    def test_retrying_an_already_applied_request_is_a_no_op_success(self):
+        store = two_doctor_rota()
+        run_with_retry(store, lambda txn: go_off_call(txn, SHIFT, "alice"))
+        # The client lost the reply and sends the same request again.
+        run_with_retry(store, lambda txn: go_off_call(txn, SHIFT, "alice"))
+        self.assertEqual(on_call_now(store), 1)
+        self.assertEqual(store.begin().read(doctor_key(SHIFT, "bob")), ON_CALL)
+
 
 if __name__ == "__main__":
     unittest.main()
