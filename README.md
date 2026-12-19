@@ -135,6 +135,7 @@ Every problem folder has the same structure:
 | 118 | [Last year's revenue suddenly shrank after an employee deleted one old product category](problems/118-deleting-one-category-erases-products-and-sales-history) |
 | 119 | [Products without a price vanished from the catalog after page one](problems/119-products-without-a-price-vanished-from-the-catalog-after-page-one) |
 | 120 | [Product images broke because cached API responses held expired signed URLs](problems/120-product-images-broke-because-cached-api-responses-held-expired-signed-urls) |
+| 121 | [Half of the renewal reminders were never sent because the batch job paged with OFFSET while marking rows sent](problems/121-half-of-the-renewal-reminders-were-never-sent-because-the-batch-job-paged-with-offset-while-marking-rows-sent) |
 <!-- INDEX:END -->
 
 ## Run the tests
