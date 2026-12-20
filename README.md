@@ -137,6 +137,7 @@ Every problem folder has the same structure:
 | 120 | [Product images broke because cached API responses held expired signed URLs](problems/120-product-images-broke-because-cached-api-responses-held-expired-signed-urls) |
 | 121 | [Half of the renewal reminders were never sent because the batch job paged with OFFSET while marking rows sent](problems/121-half-of-the-renewal-reminders-were-never-sent-because-the-batch-job-paged-with-offset-while-marking-rows-sent) |
 | 122 | [Thousands of mobile users got 429 errors because the rate limiter keyed on the carrier's shared IP](problems/122-thousands-of-mobile-users-got-429-errors-because-the-rate-limiter-keyed-on-the-carriers-shared-ip) |
+| 123 | [When the product service failed once, every request for that product hung for 30 seconds](problems/123-when-the-product-service-failed-once-every-request-for-that-product-hung-for-30-seconds) |
 <!-- INDEX:END -->
 
 ## Run the tests
