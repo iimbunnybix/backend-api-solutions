@@ -141,5 +141,44 @@ class EdgeCases(unittest.TestCase):
             pair_by_identifier(make_items("SKU-A", "SKU-B"), wrong)
 
 
+class MalformedAndUnexpectedFailures(unittest.TestCase):
+    def test_item_missing_price_becomes_an_error_result(self):
+        items = [{"sku": "A", "price_cents": 100}, {"sku": "B"}, {"sku": "C", "price_cents": 5}]
+        results = bulk_update(FakePricingService(), items, ScriptedRunner([0, 1, 2]))
+        self.assertEqual([result["status"] for result in results], [STATUS_OK, STATUS_ERROR, STATUS_OK])
+        self.assertIn("price_cents", results[1]["error"])
+
+    def test_item_with_non_integer_price_becomes_an_error_result(self):
+        items = [{"sku": "A", "price_cents": "12.50"}]
+        results = bulk_update(FakePricingService(), items, ScriptedRunner([0]))
+        self.assertEqual(results[0]["status"], STATUS_ERROR)
+
+    def test_item_missing_sku_becomes_an_error_result(self):
+        results = bulk_update(FakePricingService(), [{"price_cents": 100}], ScriptedRunner([0]))
+        self.assertEqual(results[0]["status"], STATUS_ERROR)
+        self.assertIsNone(results[0]["sku"])
+
+    def test_unexpected_service_exception_fails_only_that_item(self):
+        service = CrashingPricingService(crash_on="B")
+        with self.assertLogs("solution", level="ERROR"):
+            results = bulk_update(service, make_items("A", "B", "C"), ScriptedRunner([0, 1, 2]))
+        self.assertEqual([result["status"] for result in results], [STATUS_OK, STATUS_ERROR, STATUS_OK])
+        # Internal details (here the fake connection message) must not leak to clients.
+        self.assertNotIn("connection reset", results[1]["error"])
+
+
+class CrashingPricingService(FakePricingService):
+    """Raises an unexpected (non-PriceUpdateError) exception for one SKU."""
+
+    def __init__(self, crash_on: str):
+        super().__init__()
+        self.crash_on = crash_on
+
+    def update_price(self, sku: str, price_cents: int) -> None:
+        if sku == self.crash_on:
+            raise ConnectionError("connection reset by database")
+        super().update_price(sku, price_cents)
+
+
 if __name__ == "__main__":
     unittest.main()

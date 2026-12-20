@@ -31,8 +31,10 @@ had hidden the dependency: request order and completion order were the same.
   Items still run in parallel; only the collection step changed.
 - Every result echoes `index` and `sku`. `pair_by_identifier` shows how a
   client should use them, and raises if the pairing ever disagrees.
-- One failing item never fails the batch: `_apply_one` turns a
-  `PriceUpdateError` into an `error` result.
+- One failing item never fails the batch: `_apply_one` turns a malformed
+  item (missing/invalid `sku` or `price_cents`), a `PriceUpdateError`, or any
+  unexpected exception into an `error` result (unexpected ones are logged and
+  reported to the client only as "internal error").
 - If an item somehow gets no result, `_require_all_filled` raises instead of
   silently shifting later results up a position.
 - The thread pool is injected as a `runner`. Tests use `ScriptedRunner` to
