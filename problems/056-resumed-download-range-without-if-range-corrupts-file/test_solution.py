@@ -24,6 +24,20 @@ def make_release(version: int) -> bytes:
     return (pattern * FILE_SIZE)[:FILE_SIZE]
 
 
+class PublishDuringRequestStore(FileStore):
+    """Publishes a new release right after the server first reads the file."""
+
+    def __init__(self, content: bytes, next_content: bytes):
+        self._current = content
+        self._next = next_content
+
+    @property
+    def content(self) -> bytes:
+        content_before_release = self._current
+        self._current = self._next
+        return content_before_release
+
+
 def checksum(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
@@ -90,6 +104,27 @@ class FixHonourIfRange(unittest.TestCase):
         response = handle_get(store, {"Range": "bytes=0-9"})
         self.assertEqual(response.status, STATUS_PARTIAL_CONTENT)
         self.assertEqual(response.body, make_release(1)[:10])
+
+
+class FixReadsOneVersionPerRequest(unittest.TestCase):
+    def setUp(self):
+        self.old_release = make_release(1)
+        self.new_release = make_release(2)
+        self.old_etag = FileStore(self.old_release).etag()
+        self.store = PublishDuringRequestStore(self.old_release, self.new_release)
+
+    def test_release_published_mid_request_does_not_splice_the_download(self):
+        partial = self.old_release[:BYTES_RECEIVED_BEFORE_DROP]
+        downloaded = resume_download(handle_get, self.store, partial, self.old_etag)
+        self.assertEqual(checksum(downloaded), checksum(self.old_release))
+
+    def test_etag_describes_the_bytes_sent_when_a_release_lands_mid_request(self):
+        response = handle_get(self.store, {"Range": "bytes=400-", "If-Range": self.old_etag})
+        self.assertEqual(response.headers["ETag"], self.old_etag)
+
+    def test_full_response_etag_matches_its_body_when_a_release_lands_mid_request(self):
+        response = handle_get(self.store, {})
+        self.assertEqual(response.headers["ETag"], FileStore(response.body).etag())
 
 
 class RangeParsing(unittest.TestCase):

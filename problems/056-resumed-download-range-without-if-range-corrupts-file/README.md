@@ -28,6 +28,9 @@ release, which is exactly the "checksum mismatch" users saw.
   the current **strong** ETag, the range is ignored and the whole new file is
   sent with `200 OK`. A client that gets 200 instead of 206 discards its
   partial copy (`resume_download`).
+- Each request takes one snapshot of the file and uses it for the If-Range
+  check, the bytes and the response ETag. Without it, a release published
+  between the check and the read would cause the same splice in a smaller window.
 - The ETag is derived from the file's bytes (SHA-256 prefix), so any change
   to the content produces a different tag.
 - Weak ETags (`W/"..."`) never match, as the RFC requires for If-Range.

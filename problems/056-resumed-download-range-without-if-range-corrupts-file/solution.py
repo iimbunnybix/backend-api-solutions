@@ -7,6 +7,8 @@ whatever file was current. When a new release replaced the file between the two
 requests, clients glued the start of the old file to the end of the new one and
 got a corrupt installer. This version serves the range only when If-Range
 matches the current strong ETag; otherwise it sends the whole new file (200).
+Each request reads the file once, so a release published while the request is
+being answered cannot mix two versions either.
 """
 from __future__ import annotations
 
@@ -52,6 +54,10 @@ class FileStore:
     def etag(self) -> str:
         """Strong ETag derived from the bytes, so any change gives a new tag."""
         return '"' + hashlib.sha256(self.content).hexdigest()[:16] + '"'
+
+    def snapshot(self) -> FileStore:
+        """Freeze the current version so one request never sees two releases."""
+        return FileStore(self.content)
 
 
 def parse_range(range_header: str, size: int) -> tuple[int, int] | None:
@@ -127,15 +133,18 @@ def if_range_matches(if_range: str, current_etag: str) -> bool:
 
 def handle_get(store: FileStore, request_headers: dict[str, str]) -> Response:
     """Fixed handler: a range is served only if the client still has the same file."""
+    # Read the file once: the If-Range check, the bytes and the ETag must all
+    # describe the same version even if a release is published meanwhile.
+    current_file = store.snapshot()
     range_header = request_headers.get("Range")
     if range_header is None:
-        return _full_response(store)
+        return _full_response(current_file)
     if_range = request_headers.get("If-Range")
     # The file changed since the client's first request: its partial copy is
     # useless, so send the whole new file instead of the tail of it.
-    if if_range is not None and not if_range_matches(if_range, store.etag()):
-        return _full_response(store)
-    return _serve_range(store, range_header)
+    if if_range is not None and not if_range_matches(if_range, current_file.etag()):
+        return _full_response(current_file)
+    return _serve_range(current_file, range_header)
 
 
 def resume_download(handler: Handler, store: FileStore, partial: bytes, etag: str) -> bytes:
