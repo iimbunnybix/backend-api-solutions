@@ -139,6 +139,7 @@ Every problem folder has the same structure:
 | 122 | [Thousands of mobile users got 429 errors because the rate limiter keyed on the carrier's shared IP](problems/122-thousands-of-mobile-users-got-429-errors-because-the-rate-limiter-keyed-on-the-carriers-shared-ip) |
 | 123 | [When the product service failed once, every request for that product hung for 30 seconds](problems/123-when-the-product-service-failed-once-every-request-for-that-product-hung-for-30-seconds) |
 | 124 | [Mobile app's "load more" button broke because next-page links pointed at the server's internal HTTP address](problems/124-mobile-apps-load-more-button-broke-because-next-page-links-pointed-at-the-servers-internal-http-address) |
+| 125 | [Customers who pressed "Save" without changing anything were told their profile does not exist](problems/125-saving-a-profile-without-changes-returned-404-because-mysql-counts-changed-rows) |
 <!-- INDEX:END -->
 
 ## Run the tests
