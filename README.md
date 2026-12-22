@@ -142,6 +142,7 @@ Every problem folder has the same structure:
 | 125 | [Customers who pressed "Save" without changing anything were told their profile does not exist](problems/125-saving-a-profile-without-changes-returned-404-because-mysql-counts-changed-rows) |
 | 126 | [Customers saw other people's orders after the web server started loading the app before creating its workers](problems/126-customers-saw-other-peoples-orders-because-forked-workers-shared-one-database-connection) |
 | 127 | [Customers could never retry a payment because a crashed request left its idempotency key locked forever](problems/127-customers-could-never-retry-a-payment-because-a-crashed-request-left-its-idempotency-key-locked-forever) |
+| 128 | [Category pages showed no products for everyone but the first visitor because the cache stored a generator](problems/128-category-pages-showed-no-products-for-everyone-but-the-first-visitor-because-the-cache-stored-a-generator) |
 <!-- INDEX:END -->
 
 ## Run the tests
