@@ -144,6 +144,7 @@ Every problem folder has the same structure:
 | 127 | [Customers could never retry a payment because a crashed request left its idempotency key locked forever](problems/127-customers-could-never-retry-a-payment-because-a-crashed-request-left-its-idempotency-key-locked-forever) |
 | 128 | [Category pages showed no products for everyone but the first visitor because the cache stored a generator](problems/128-category-pages-showed-no-products-for-everyone-but-the-first-visitor-because-the-cache-stored-a-generator) |
 | 129 | [Customers' delivery notes vanished whenever they edited their profile in an older app version](problems/129-customers-delivery-notes-vanished-whenever-they-edited-their-profile-in-an-older-app-version) |
+| 130 | [A few API customers were rate limited forever because a worker died between INCR and EXPIRE](problems/130-a-few-customers-were-rate-limited-forever-because-a-worker-died-between-incr-and-expire) |
 <!-- INDEX:END -->
 
 ## Run the tests
