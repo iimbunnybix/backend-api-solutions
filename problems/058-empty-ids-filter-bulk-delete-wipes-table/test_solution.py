@@ -5,6 +5,7 @@ from solution import (
     DELETE_ALL_CONFIRMATION,
     MAX_IDS_PER_REQUEST,
     BadRequestError,
+    MAX_NOTE_ID,
     build_delete_by_ids,
     create_schema,
     delete_all_notes,
@@ -78,6 +79,17 @@ class FixEmptyFilterIsRejected(unittest.TestCase):
     def test_negative_id_is_a_bad_request(self):
         with self.assertRaises(BadRequestError):
             delete_notes(make_database(), ALICE, "-1")
+
+    def test_unicode_superscript_digit_is_a_bad_request(self):
+        with self.assertRaises(BadRequestError):
+            delete_notes(make_database(), ALICE, "1,\u00b2")
+
+    def test_id_larger_than_a_64_bit_integer_is_a_bad_request(self):
+        with self.assertRaises(BadRequestError):
+            delete_notes(make_database(), ALICE, "99999999999999999999")
+
+    def test_largest_64_bit_id_is_accepted(self):
+        self.assertEqual(delete_notes(make_database(), ALICE, str(MAX_NOTE_ID)), 0)
 
     def test_too_many_ids_is_a_bad_request(self):
         too_many = ",".join(str(index) for index in range(MAX_IDS_PER_REQUEST + 1))

@@ -18,6 +18,9 @@ DELETE_ALL_CONFIRMATION = "delete all my notes"
 # Keeps one request's statement well under database bind-parameter limits
 # (SQLite allowed only 999 before 3.32) and bounds the damage of one call.
 MAX_IDS_PER_REQUEST = 500
+# SQLite INTEGER columns hold signed 64-bit values; a larger id cannot exist
+# and would make sqlite3 raise OverflowError (a 500) instead of a clean 400.
+MAX_NOTE_ID = 2**63 - 1
 
 
 class BadRequestError(ValueError):
@@ -51,9 +54,14 @@ def parse_ids_param(ids_param: str) -> list[int]:
     ids: list[int] = []
     for part in parts:
         # A stray comma ("4,,7") or a word is a client bug, not "no filter".
-        if not part.isdigit():
+        # isascii() matters: isdigit() is also true for characters such as
+        # the superscript "\u00b2", which int() cannot parse.
+        if not (part.isascii() and part.isdigit()):
             raise BadRequestError(f"invalid note id {part!r}")
-        ids.append(int(part))
+        note_id = int(part)
+        if note_id > MAX_NOTE_ID:
+            raise BadRequestError(f"note id {part!r} is out of range")
+        ids.append(note_id)
     unique_ids = sorted(set(ids))
     if len(unique_ids) > MAX_IDS_PER_REQUEST:
         raise BadRequestError(f"at most {MAX_IDS_PER_REQUEST} ids per request")
