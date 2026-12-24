@@ -29,6 +29,12 @@ class ReproduceProblem(unittest.TestCase):
         refund = refund_for_items([item.sku for item in items], items, shares)
         self.assertEqual(refund - amount_paid(COUPON_100_RUPEES, items), 1)
 
+    def test_returning_every_item_of_six_refunds_less_than_the_customer_paid(self):
+        items = equal_items(6)
+        shares = naive_split_discount(COUPON_100_RUPEES, items)
+        refund = refund_for_items([item.sku for item in items], items, shares)
+        self.assertEqual(refund - amount_paid(COUPON_100_RUPEES, items), -2)
+
 
 class FixSharesAddUpExactly(unittest.TestCase):
     def test_three_equal_items_sum_to_the_coupon(self):

@@ -8,8 +8,9 @@ and stored one discount figure per line.
 
 Reconciliation started failing every night. On a 3-item order of ₹499 items
 the per-item discounts added up to ₹99.99, so the invoice total disagreed with
-the payment by one paisa. On a 6-item order they added up to ₹100.02, and when
-a customer returned everything the refund was larger than what they had paid.
+the payment by one paisa, and when a customer returned everything the refund
+was one paisa larger than what they had paid. On a 6-item order they added up
+to ₹100.02, so a full return refunded two paise less than the customer paid.
 Across order sizes 1 to 50 (all ₹499 items) the per-line shares failed to add
 up to the coupon for 39 of the 50 sizes. Each mismatch is tiny, but at
 hundreds of thousands of orders a day it produced thousands of reconciliation
