@@ -147,6 +147,7 @@ Every problem folder has the same structure:
 | 130 | [A few API customers were rate limited forever because a worker died between INCR and EXPIRE](problems/130-a-few-customers-were-rate-limited-forever-because-a-worker-died-between-incr-and-expire) |
 | 131 | [One impatient app client gave up and every shopper waiting on the same product page got an error](problems/131-one-impatient-app-client-gave-up-and-every-shopper-waiting-on-the-same-product-page-got-an-error) |
 | 132 | [The order history screen crashed for every imported order because timestamps on a whole second had no fraction](problems/132-the-order-history-screen-crashed-for-every-imported-order-because-timestamps-on-a-whole-second-had-no-fraction) |
+| 133 | [Shop sold more units than it had because the same product on two cart lines was checked against stock separately](problems/133-shop-sold-more-units-than-it-had-because-the-same-product-on-two-cart-lines-was-checked-against-stock-separately) |
 <!-- INDEX:END -->
 
 ## Run the tests
