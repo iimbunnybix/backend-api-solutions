@@ -71,6 +71,10 @@ class FixRejectsAmbiguousQueries(unittest.TestCase):
         with self.assertRaises(BadRequest):
             parse_filters("status=")
 
+    def test_blank_customer_id_is_rejected_not_matched(self):
+        with self.assertRaises(BadRequest):
+            parse_filters("customer_id=")
+
     def test_limit_out_of_range_is_rejected(self):
         for raw in ("0", "101", "-5", "abc", "²"):
             with self.subTest(raw=raw), self.assertRaises(BadRequest):

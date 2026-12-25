@@ -55,6 +55,10 @@ def single_value(params: dict[str, list[str]], name: str) -> str | None:
         return None
     if len(values) > 1:
         raise BadRequest(f"parameter {name!r} given {len(values)} times")
+    # "customer_id=" usually means a form field left empty; matching it as ""
+    # would silently return no rows, so refuse it like a blank status.
+    if values[0] == "":
+        raise BadRequest(f"parameter {name!r} is blank")
     return values[0]
 
 
