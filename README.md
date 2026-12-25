@@ -148,6 +148,7 @@ Every problem folder has the same structure:
 | 131 | [One impatient app client gave up and every shopper waiting on the same product page got an error](problems/131-one-impatient-app-client-gave-up-and-every-shopper-waiting-on-the-same-product-page-got-an-error) |
 | 132 | [The order history screen crashed for every imported order because timestamps on a whole second had no fraction](problems/132-the-order-history-screen-crashed-for-every-imported-order-because-timestamps-on-a-whole-second-had-no-fraction) |
 | 133 | [Shop sold more units than it had because the same product on two cart lines was checked against stock separately](problems/133-shop-sold-more-units-than-it-had-because-the-same-product-on-two-cart-lines-was-checked-against-stock-separately) |
+| 134 | [Customers whose signup failed halfway could never sign up again because the account row was already committed](problems/134-customers-whose-signup-failed-halfway-could-never-sign-up-again-because-the-account-row-was-already-committed) |
 <!-- INDEX:END -->
 
 ## Run the tests
