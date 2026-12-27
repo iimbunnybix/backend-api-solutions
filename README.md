@@ -151,6 +151,7 @@ Every problem folder has the same structure:
 | 134 | [Customers whose signup failed halfway could never sign up again because the account row was already committed](problems/134-customers-whose-signup-failed-halfway-could-never-sign-up-again-because-the-account-row-was-already-committed) |
 | 135 | [Shipping texts reported "2000 sent" while a third were rejected, because gathered exceptions were counted as successes](problems/135-shipping-texts-reported-2000-sent-while-a-third-were-rejected-because-gathered-exceptions-were-counted-as-successes) |
 | 136 | ["Top rated" page never showed the best new products, because the API sorted only the first 50 rows the database returned](problems/136-top-rated-page-never-showed-the-best-new-products-because-the-api-sorted-only-the-first-50-rows-the-database-returned) |
+| 137 | [PDF export audit log recorded every download as "anonymous", because executor threads lost the request context](problems/137-pdf-export-audit-log-recorded-every-download-as-anonymous-because-executor-threads-lost-the-request-context) |
 <!-- INDEX:END -->
 
 ## Run the tests
