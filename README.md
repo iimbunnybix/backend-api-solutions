@@ -152,6 +152,7 @@ Every problem folder has the same structure:
 | 135 | [Shipping texts reported "2000 sent" while a third were rejected, because gathered exceptions were counted as successes](problems/135-shipping-texts-reported-2000-sent-while-a-third-were-rejected-because-gathered-exceptions-were-counted-as-successes) |
 | 136 | ["Top rated" page never showed the best new products, because the API sorted only the first 50 rows the database returned](problems/136-top-rated-page-never-showed-the-best-new-products-because-the-api-sorted-only-the-first-50-rows-the-database-returned) |
 | 137 | [PDF export audit log recorded every download as "anonymous", because executor threads lost the request context](problems/137-pdf-export-audit-log-recorded-every-download-as-anonymous-because-executor-threads-lost-the-request-context) |
+| 138 | [Partner API banned us for sending 40 concurrent calls when the limit was 10, because every timeout released the semaphore twice](problems/138-partner-api-banned-us-for-sending-40-concurrent-calls-when-the-limit-was-10-because-every-timeout-released-the-semaphore-twice) |
 <!-- INDEX:END -->
 
 ## Run the tests
