@@ -154,6 +154,7 @@ Every problem folder has the same structure:
 | 137 | [PDF export audit log recorded every download as "anonymous", because executor threads lost the request context](problems/137-pdf-export-audit-log-recorded-every-download-as-anonymous-because-executor-threads-lost-the-request-context) |
 | 138 | [Partner API banned us for sending 40 concurrent calls when the limit was 10, because every timeout released the semaphore twice](problems/138-partner-api-banned-us-for-sending-40-concurrent-calls-when-the-limit-was-10-because-every-timeout-released-the-semaphore-twice) |
 | 139 | [Exchange-rate endpoint failed for a full minute after one upstream timeout, because the cache stored the error like a result](problems/139-exchange-rate-endpoint-failed-for-a-full-minute-after-one-upstream-timeout-because-the-cache-stored-the-error-like-a-result) |
+| 140 | [Order-update texts with an emoji were billed as two SMS, because the length check counted Python characters, not UTF-16 units](problems/140-order-update-texts-with-an-emoji-were-billed-as-two-sms-because-the-length-check-counted-python-characters-not-utf-16-units) |
 <!-- INDEX:END -->
 
 ## Run the tests
