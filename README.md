@@ -153,6 +153,7 @@ Every problem folder has the same structure:
 | 136 | ["Top rated" page never showed the best new products, because the API sorted only the first 50 rows the database returned](problems/136-top-rated-page-never-showed-the-best-new-products-because-the-api-sorted-only-the-first-50-rows-the-database-returned) |
 | 137 | [PDF export audit log recorded every download as "anonymous", because executor threads lost the request context](problems/137-pdf-export-audit-log-recorded-every-download-as-anonymous-because-executor-threads-lost-the-request-context) |
 | 138 | [Partner API banned us for sending 40 concurrent calls when the limit was 10, because every timeout released the semaphore twice](problems/138-partner-api-banned-us-for-sending-40-concurrent-calls-when-the-limit-was-10-because-every-timeout-released-the-semaphore-twice) |
+| 139 | [Exchange-rate endpoint failed for a full minute after one upstream timeout, because the cache stored the error like a result](problems/139-exchange-rate-endpoint-failed-for-a-full-minute-after-one-upstream-timeout-because-the-cache-stored-the-error-like-a-result) |
 <!-- INDEX:END -->
 
 ## Run the tests
