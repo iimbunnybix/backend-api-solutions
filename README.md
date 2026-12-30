@@ -157,6 +157,7 @@ Every problem folder has the same structure:
 | 140 | [Order-update texts with an emoji were billed as two SMS, because the length check counted Python characters, not UTF-16 units](problems/140-order-update-texts-with-an-emoji-were-billed-as-two-sms-because-the-length-check-counted-python-characters-not-utf-16-units) |
 | 141 | [Warehouse received orders for 1 and 0 units that no customer typed, because the API accepted JSON true/false as quantities](problems/141-json-boolean-accepted-as-order-quantity) |
 | 142 | [Nightly reconciliation flagged hundreds of invoices a cent short of the processor, because Decimal.quantize used banker's rounding](problems/142-bankers-rounding-invoice-tax-off-by-one-cent) |
+| 143 | [Shoppers with big carts were sent back to the address step, or reached payment with an empty cart, because the session cookie outgrew 4096 bytes](problems/143-checkout-progress-lost-at-payment-step-because-the-session-cookie-outgrew-4096-bytes-and-the-browser-dropped-it) |
 <!-- INDEX:END -->
 
 ## Run the tests
