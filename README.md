@@ -158,6 +158,7 @@ Every problem folder has the same structure:
 | 141 | [Warehouse received orders for 1 and 0 units that no customer typed, because the API accepted JSON true/false as quantities](problems/141-json-boolean-accepted-as-order-quantity) |
 | 142 | [Nightly reconciliation flagged hundreds of invoices a cent short of the processor, because Decimal.quantize used banker's rounding](problems/142-bankers-rounding-invoice-tax-off-by-one-cent) |
 | 143 | [Shoppers with big carts were sent back to the address step, or reached payment with an empty cart, because the session cookie outgrew 4096 bytes](problems/143-checkout-progress-lost-at-payment-step-because-the-session-cookie-outgrew-4096-bytes-and-the-browser-dropped-it) |
+| 144 | [The web dashboard hit "network error" after 50 calls a minute although the API allowed 100, because CORS preflight requests were counted against the rate limit](problems/144-browser-users-hit-429-at-half-the-documented-rate-limit-because-cors-preflight-requests-were-counted) |
 <!-- INDEX:END -->
 
 ## Run the tests
