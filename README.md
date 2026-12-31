@@ -160,6 +160,7 @@ Every problem folder has the same structure:
 | 143 | [Shoppers with big carts were sent back to the address step, or reached payment with an empty cart, because the session cookie outgrew 4096 bytes](problems/143-checkout-progress-lost-at-payment-step-because-the-session-cookie-outgrew-4096-bytes-and-the-browser-dropped-it) |
 | 144 | [The web dashboard hit "network error" after 50 calls a minute although the API allowed 100, because CORS preflight requests were counted against the rate limit](problems/144-browser-users-hit-429-at-half-the-documented-rate-limit-because-cors-preflight-requests-were-counted) |
 | 145 | [Customers saw another customer's order history after the order API had a slow minute, because a timed-out connection went back to the pool](problems/145-customers-saw-another-customers-order-because-a-timed-out-connection-went-back-to-the-pool) |
+| 146 | [Agents searching for "open or pending" tickets saw other companies' tickets, because an appended OR filter escaped the tenant condition](problems/146-search-for-open-tickets-returned-other-companies-tickets-because-an-appended-or-filter-escaped-the-tenant-condition) |
 <!-- INDEX:END -->
 
 ## Run the tests
