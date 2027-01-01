@@ -50,6 +50,10 @@ def parse_quality(parameter: str) -> float | None:
     if name.strip().lower() != "q":
         return None
     value = value.strip()
+    # RFC 9110 q-values use ASCII digits only; str.isdigit() alone also
+    # accepts digits like "²" that float() cannot parse.
+    if not value.isascii():
+        return None
     whole, _, decimals = value.partition(".")
     if not whole.isdigit() or (decimals and not decimals.isdigit()):
         return None

@@ -70,6 +70,10 @@ class FixIgnoresMalformedEntries(unittest.TestCase):
     def test_whitespace_around_q_is_allowed(self):
         self.assertEqual(pick_language("fr ; q=0.2 , de ; q=0.9"), "de")
 
+    def test_non_ascii_digits_in_q_are_skipped_not_crashing(self):
+        self.assertEqual(pick_language("fr;q=\u00b2, de;q=0.5"), "de")
+        self.assertEqual(pick_language("fr;q=\u0660.\u0665, de;q=0.4"), "de")
+
 
 if __name__ == "__main__":
     unittest.main()
