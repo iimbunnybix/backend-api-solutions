@@ -161,6 +161,7 @@ Every problem folder has the same structure:
 | 144 | [The web dashboard hit "network error" after 50 calls a minute although the API allowed 100, because CORS preflight requests were counted against the rate limit](problems/144-browser-users-hit-429-at-half-the-documented-rate-limit-because-cors-preflight-requests-were-counted) |
 | 145 | [Customers saw another customer's order history after the order API had a slow minute, because a timed-out connection went back to the pool](problems/145-customers-saw-another-customers-order-because-a-timed-out-connection-went-back-to-the-pool) |
 | 146 | [Agents searching for "open or pending" tickets saw other companies' tickets, because an appended OR filter escaped the tenant condition](problems/146-search-for-open-tickets-returned-other-companies-tickets-because-an-appended-or-filter-escaped-the-tenant-condition) |
+| 147 | [Customer got another customer's order confirmation, because idempotency keys were shared across accounts](problems/147-customer-got-another-customers-order-confirmation-because-idempotency-keys-were-shared-across-accounts) |
 <!-- INDEX:END -->
 
 ## Run the tests
