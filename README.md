@@ -162,6 +162,7 @@ Every problem folder has the same structure:
 | 145 | [Customers saw another customer's order history after the order API had a slow minute, because a timed-out connection went back to the pool](problems/145-customers-saw-another-customers-order-because-a-timed-out-connection-went-back-to-the-pool) |
 | 146 | [Agents searching for "open or pending" tickets saw other companies' tickets, because an appended OR filter escaped the tenant condition](problems/146-search-for-open-tickets-returned-other-companies-tickets-because-an-appended-or-filter-escaped-the-tenant-condition) |
 | 147 | [Customer got another customer's order confirmation, because idempotency keys were shared across accounts](problems/147-customer-got-another-customers-order-confirmation-because-idempotency-keys-were-shared-across-accounts) |
+| 148 | [Order statuses scrambled after a new status was added in the middle of the enum, because the database stored its position](problems/148-order-statuses-scrambled-after-a-new-status-was-added-in-the-middle-of-the-enum-because-the-database-stored-its-position) |
 <!-- INDEX:END -->
 
 ## Run the tests
