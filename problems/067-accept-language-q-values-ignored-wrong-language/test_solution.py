@@ -46,7 +46,17 @@ class FixRefusalsAndFallbacks(unittest.TestCase):
         self.assertEqual(pick_language("ja, *;q=0.5"), "en")
 
     def test_wildcard_skips_refused_default(self):
-        self.assertEqual(pick_language("en;q=0, *;q=0.5, fr;q=0.1"), "fr")
+        # "*" covers unlisted tags at q=0.5, so German beats French at q=0.1.
+        self.assertEqual(pick_language("en;q=0, *;q=0.5, fr;q=0.1"), "de")
+
+    def test_wildcard_does_not_pick_a_language_listed_with_lower_quality(self):
+        self.assertEqual(pick_language("en;q=0, *;q=0.5, de;q=0.1"), "fr")
+
+    def test_wildcard_with_refused_default_gives_next_supported_language(self):
+        self.assertEqual(pick_language("en;q=0, *"), "de")
+
+    def test_final_fallback_never_serves_refused_default(self):
+        self.assertEqual(pick_language("en;q=0"), "de")
 
     def test_missing_or_empty_header_gives_default(self):
         self.assertEqual(pick_language(None), "en")

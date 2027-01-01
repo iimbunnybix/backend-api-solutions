@@ -117,19 +117,41 @@ def excluded_tags(header: str) -> set[str]:
     return refused
 
 
+def listed_tags(header: str) -> set[str]:
+    """Every tag the header names explicitly, at any q-value (except "*")."""
+    tags = set()
+    for preference in parse_accept_language(header):
+        if preference.tag != WILDCARD:
+            tags.add(preference.tag)
+    return tags
+
+
+def fallback_language(supported: tuple[str, ...], default: str, avoid: set[str]) -> str:
+    """The default if it is not in ``avoid``, else the first supported language that is not.
+
+    A q=0 tag must never be served, not even as a fallback. If the client
+    refused every language we have, the default is the only answer left.
+    """
+    if default.lower() not in avoid:
+        return default
+    for language in supported:
+        if language.lower() not in avoid:
+            return language
+    return default
+
+
 def pick_language(header: str | None, supported: tuple[str, ...] = SUPPORTED_LANGUAGES,
                   default: str = DEFAULT_LANGUAGE) -> str:
-    """The best supported language for this header, or ``default``."""
+    """The best supported language for this header, or a non-refused fallback."""
     if not header:
         return default
     refused = excluded_tags(header)
     for tag in ranked_tags(header):
         if tag == WILDCARD:
-            # "*" accepts anything: the default, unless it was refused.
-            if default.lower() not in refused:
-                return default
-            continue
+            # "*" stands for every tag NOT listed in the header (RFC 9110);
+            # listed tags keep their own q-value, refused ones are never served.
+            return fallback_language(supported, default, refused | listed_tags(header))
         language = match_supported(tag, supported)
         if language is not None and language.lower() not in refused:
             return language
-    return default
+    return fallback_language(supported, default, refused)

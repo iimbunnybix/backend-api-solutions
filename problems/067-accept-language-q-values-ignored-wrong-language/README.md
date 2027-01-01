@@ -32,7 +32,7 @@ preference; the `q` weight does (RFC 9110, section 12.5.4). `q=0` means
 
 1. **Parse every entry** with its q-value (`parse_accept_language`). A
    missing `q` means 1. Entries with an invalid q (not a number, outside
-   0..1, more than three decimals) or unknown parameters are skipped instead
+   0..1, more than three decimals, non-ASCII digits) or unknown parameters are skipped instead
    of guessed.
 2. **Rank** by q, highest first. Python's sort is stable, so entries with
    the same q keep the order the user listed them.
@@ -40,8 +40,11 @@ preference; the `q` weight does (RFC 9110, section 12.5.4). `q=0` means
    a fallback.
 4. **Match** each tag exactly (case-insensitively, `PT-br` -> `pt-BR`), then
    by its primary language (`de-CH` -> `de`), and only then try the next tag.
-5. `*` accepts anything and maps to the site default unless the default was
-   refused. With no header or no match, the default (`en`) is used.
+5. `*` stands for every language the header does not list: it maps to the
+   site default, or to the first supported language that is neither refused
+   nor listed with its own q-value. With no header or no match, the default
+   (`en`) is used unless it was refused, in which case the first
+   non-refused supported language is served.
 
 ## Trade-offs
 - Primary-language fallback is a simplification of RFC 4647 "lookup"
