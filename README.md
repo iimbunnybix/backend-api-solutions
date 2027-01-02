@@ -164,6 +164,7 @@ Every problem folder has the same structure:
 | 147 | [Customer got another customer's order confirmation, because idempotency keys were shared across accounts](problems/147-customer-got-another-customers-order-confirmation-because-idempotency-keys-were-shared-across-accounts) |
 | 148 | [Order statuses scrambled after a new status was added in the middle of the enum, because the database stored its position](problems/148-order-statuses-scrambled-after-a-new-status-was-added-in-the-middle-of-the-enum-because-the-database-stored-its-position) |
 | 149 | [Customers west of UTC saw their birthday a day early and lost another day every time they saved their profile](problems/149-customers-west-of-utc-saw-their-birthday-a-day-early-and-lost-a-day-each-profile-save-because-the-date-of-birth-was-sent-as-midnight-utc) |
+| 150 | [Catalog kept selling at supplier prices from three days ago while every price refresh was failing](problems/150-catalog-showed-supplier-prices-from-three-days-ago-during-an-outage-because-stale-while-revalidate-had-no-limit-on-staleness) |
 <!-- INDEX:END -->
 
 ## Run the tests
